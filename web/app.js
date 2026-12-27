@@ -38,6 +38,7 @@ function setActive(active) {
   $('start').hidden = active;
   $('mic').hidden = !active || !Recognition;
   $('end').hidden = !active;
+  $('pause').hidden = !active;
   $('form').hidden = !active;
 }
 function review(result) {
@@ -88,6 +89,17 @@ $('end').onclick = async () => {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   try { review(await api('end', {session})); }
   catch (e) { notice(e.message); }
+  finally { busy = false; }
+};
+$('pause').onclick = async () => {
+  if (!session || busy) return;
+  busy = true; stopMic();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  try {
+    const result = await api('pause', {session});
+    const guidance = 'The simulation is paused. Please contact your trainer before continuing.';
+    bubble('trainer', guidance); speak(guidance); review(result);
+  } catch (e) { notice(e.message); }
   finally { busy = false; }
 };
 $('audio').onchange = () => { if (!$('audio').checked && 'speechSynthesis' in window) speechSynthesis.cancel(); };

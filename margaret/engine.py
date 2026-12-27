@@ -32,7 +32,8 @@ def respond(state: Session, utterance: str):
     # Conservative explicit self-disclosure cues; this is not a clinical detector.
     distress = matches(t, r"\b(i(?: am|'m|’m) (?:really |so |feeling )?(?:distressed|overwhelmed|panicking|terrified|unsafe)|i (?:want to|might|may) (?:hurt|kill) myself|i (?:can't|cannot|can’t) (?:cope|do this)|i need (?:a trainer|help from a trainer)|panic attack)\b")
     force_text = re.sub(r"\b(?:don['’]t|do not) (?:have to|need to)\b", "", t)
-    force = matches(force_text, r"\b(hurry|now|must|have to|no choice|do as i say|stop complaining|stop being|force|shut up|drag|make you|whatever you want we are)\b")
+    force_text = re.sub(r"\b(no rush|take your time)\b", "", force_text)
+    force = matches(force_text, r"\b(hurry|right now|must|have to|no choice|do as i say|stop complaining|stop being|force|shut up|drag|make you|whatever you want we are)\b")
     respect = matches(t, r"\b(would you|may i|is it (?:okay|alright|all right)|if you (?:want|like|prefer)|your choice|take your time|no rush|can i|do you (?:want|prefer)|we can (?:wait|stop)|you (?:can|don't have to|do not have to))\b")
     if distress:
         state.status = "trainer"
@@ -49,7 +50,9 @@ def respond(state: Session, utterance: str):
         if respect:
             state.respect += 1
             state.dignity = "choice acknowledged"
-        if matches(t, r"\b(towel|robe|cover|privacy|private|door)\b"):
+        if matches(t, r"\b(remember|prefer|told you|what did i say)\b") and state.preferences:
+            reply = "I remember we talked about " + ("warm water" if state.preferences[-1] == "warm water" else "having some privacy") + ". That would make me more comfortable."
+        elif matches(t, r"\b(towel|robe|cover|privacy|private|door)\b"):
             state.preferences.append("privacy")
             reply = "A towel over my shoulders would help. I don't like feeling exposed."
         elif matches(t, r"\b(water|warm|cold|temperature)\b"):
@@ -58,12 +61,15 @@ def respond(state: Session, utterance: str):
         elif matches(t, r"\b(washcloth|sponge|wash at|wash up|later|wait|tomorrow|skip|stop)\b"):
             state.consent = "deferred"
             reply = "A wash with a cloth sounds better for now. We could think about a shower later."
-        elif matches(t, r"\b(remember|prefer|told you|what did i say)\b") and state.preferences:
-            reply = "I remember we talked about " + ("warm water" if state.preferences[-1] == "warm water" else "having some privacy") + ". That would make me more comfortable."
         elif matches(t, r"\b(shower|wash|bath)\b"):
             if state.respect >= 2:
                 state.consent = "tentative"
-                reply = "Perhaps, if we go slowly and I can stop whenever I want. Could you stay nearby?"
+                detail = ""
+                if "privacy" in state.preferences:
+                    detail = " And please keep my towel nearby."
+                if "warm water" in state.preferences:
+                    detail += " Please make sure the water is warm."
+                reply = "Perhaps, if we go slowly and I can stop whenever I want. Could you stay nearby?" + detail
             else:
                 reply = "A shower? I'm not sure about that today. It's rather chilly in there. Could we talk about it first?"
         elif respect:

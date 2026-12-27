@@ -70,6 +70,8 @@ class Handler(BaseHTTPRequestHandler):
                         if len(state.history) >= 200:
                             raise ValueError("Session turn limit reached")
                         respond(state, data["text"])
+                    elif self.path == "/api/pause":
+                        state.status = "trainer"
                     elif self.path == "/api/end":
                         if state.status == "active":
                             state.status = "completed"
