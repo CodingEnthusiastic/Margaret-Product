@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Margaret · Care Communication Studio</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div class="brand"><span class="mark">✳</span><div>Care Studio<small>SIMULATION LAB</small></div></div><span class="header-tag">Training workspace</span></header>
+<main>
+<div class="intro"><div class="eyebrow">PRACTICE MODULE / 01</div><h1>Conversation with Margaret</h1><p>Practice a respectful care conversation at your own pace.</p></div>
+<div class="workspace">
+<section class="profile">
+<div class="portrait"><img src="/portrait.svg" alt="Illustrated fictional portrait of Margaret"><span class="fiction">Fictional resident</span></div>
+<div class="profile-body"><div class="eyebrow">RESIDENT PROFILE</div><h2>Margaret</h2><p class="muted">82 years old · Mild memory loss</p>
+<div class="rule"></div><div class="eyebrow">TODAY’S SCENARIO</div><p>Margaret is reluctant to shower today. Explore her concerns, offer choices, and respect her decision.</p>
+<div class="tip"><strong>Practice focus</strong><span>Communication · Consent · Dignity</span></div></div>
+</section>
+<section class="conversation"><div class="panel-head"><div><div class="eyebrow">LIVE PRACTICE</div><h2>Session room</h2></div><span id="status" class="status">Ready</span></div>
+<div id="transcript" class="transcript" role="log" aria-live="polite"><div class="empty"><span class="wave">▂ ▅ ▃ ▆ ▂</span><strong>Ready when you are</strong><span>Start a session to speak with Margaret.</span></div></div>
+<div id="feedback" hidden></div>
+<div class="controls"><div class="actions"><button id="start" class="primary">Start session</button><button id="mic" class="primary" hidden>● Speak</button><button id="end" class="secondary" hidden>End &amp; review</button></div>
+<form id="form" hidden><label for="input">Or type a response</label><div class="inputrow"><input id="input" maxlength="2000" placeholder="What would you say to Margaret?" autocomplete="off" required><button class="secondary">Send</button></div></form>
+<label class="audio"><input type="checkbox" id="audio" checked> Speak replies aloud</label><p id="notice" class="notice" role="status">Voice uses your browser’s speech services. Microphone permission is required.</p></div>
+</section></div>
+<footer>Educational simulation · No real resident or student data · Local session only</footer>
+</main><script src="/app.js"></script></body></html>

@@ -30,8 +30,9 @@ def respond(state: Session, utterance: str):
     t = text.lower()
     state.history.append({"role": "student", "text": text})
     # Conservative explicit self-disclosure cues; this is not a clinical detector.
-    distress = matches(t, r"\b(i (?:am|'m|’m) (?:really |so |feeling )?(?:distressed|overwhelmed|panicking|terrified|unsafe)|i (?:want to|might|may) (?:hurt|kill) myself|i (?:can't|cannot|can’t) (?:cope|do this)|i need (?:a trainer|help from a trainer)|panic attack)\b")
-    force = matches(t, r"\b(hurry|now|must|have to|no choice|do as i say|stop complaining|stop being|force|shut up|drag|make you|whatever you want we are)\b")
+    distress = matches(t, r"\b(i(?: am|'m|’m) (?:really |so |feeling )?(?:distressed|overwhelmed|panicking|terrified|unsafe)|i (?:want to|might|may) (?:hurt|kill) myself|i (?:can't|cannot|can’t) (?:cope|do this)|i need (?:a trainer|help from a trainer)|panic attack)\b")
+    force_text = re.sub(r"\b(?:don['’]t|do not) (?:have to|need to)\b", "", t)
+    force = matches(force_text, r"\b(hurry|now|must|have to|no choice|do as i say|stop complaining|stop being|force|shut up|drag|make you|whatever you want we are)\b")
     respect = matches(t, r"\b(would you|may i|is it (?:okay|alright|all right)|if you (?:want|like|prefer)|your choice|take your time|no rush|can i|do you (?:want|prefer)|we can (?:wait|stop)|you (?:can|don't have to|do not have to))\b")
     if distress:
         state.status = "trainer"
