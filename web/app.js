@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-let session = null, recognition = null, listening = false, busy = false;
+let session = null, recognition = null, listening = false, busy = false, speechBuffer = '', silenceTimer = null;
 
 function notice(message) { $('notice').textContent = message; }
 function status(message) { $('status').textContent = message; }
@@ -30,7 +30,8 @@ async function api(path, data) {
   return result;
 }
 function stopMic() {
-  if (recognition && listening) { try { recognition.abort(); } catch (_) {} }
+  clearTimeout(silenceTimer);
+  if (recognition && listening) { try { recognition.stop(); } catch (_) {} }
   listening = false;
   $('mic').textContent = '● Speak';
 }
@@ -103,17 +104,35 @@ $('pause').onclick = async () => {
   finally { busy = false; }
 };
 $('audio').onchange = () => { if (!$('audio').checked && 'speechSynthesis' in window) speechSynthesis.cancel(); };
+function finishListening() {
+  clearTimeout(silenceTimer);
+  const text = speechBuffer.trim();
+  speechBuffer = '';
+  if (recognition && listening) { listening = false; try { recognition.stop(); } catch (_) {} }
+  if (text) send(text);
+}
 $('mic').onclick = () => {
-  if (listening) { stopMic(); status('In session'); return; }
+  if (listening) { finishListening(); return; }
   if (!Recognition || busy) return;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   recognition = new Recognition();
-  recognition.lang = 'en-IN'; recognition.interimResults = false; recognition.continuous = false;
-  recognition.onresult = e => { if (listening) send(e.results[0][0].transcript); };
-  recognition.onerror = e => { notice('Microphone: ' + e.error + '. Check browser permissions or type a response.'); };
-  recognition.onend = () => { listening = false; $('mic').textContent = '● Speak'; if (!busy && session) status('In session'); };
+  speechBuffer = '';
+  recognition.lang = 'en-IN'; recognition.interimResults = true; recognition.continuous = true;
+  recognition.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) speechBuffer += (speechBuffer ? ' ' : '') + e.results[i][0].transcript.trim();
+    }
+    clearTimeout(silenceTimer);
+    if (speechBuffer) silenceTimer = setTimeout(() => finishListening(), 1400);
+    notice(speechBuffer ? 'Heard: “' + speechBuffer + '” — keep speaking or tap Stop.' : 'Listening. Speak your response now.');
+  };
+  recognition.onerror = e => { clearTimeout(silenceTimer); listening = false; $('mic').textContent = '● Speak'; notice('Microphone: ' + e.error + '. Check browser permissions or type a response.'); };
+  recognition.onend = () => {
+    if (listening && speechBuffer.trim()) finishListening();
+    else { listening = false; $('mic').textContent = '● Speak'; if (!busy && session) status('In session'); }
+  };
   try {
-    recognition.start(); listening = true; $('mic').textContent = '■ Stop listening'; status('Listening');
-    notice('Listening. Speak your response now.');
+    recognition.start(); listening = true; $('mic').textContent = '■ Stop & send'; status('Listening');
+    notice('Speak naturally. Tap Stop & send when finished.');
   } catch (e) { notice(e.message); stopMic(); }
 };
